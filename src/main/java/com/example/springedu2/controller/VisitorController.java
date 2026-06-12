@@ -4,7 +4,7 @@ import com.example.springedu2.VisitorRepository;
 import com.example.springedu2.entity.Visitor;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -13,16 +13,45 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
+@RequiredArgsConstructor
 public class VisitorController {
 
-    @Autowired
-    private VisitorRepository visitorRepository;
+    // 1.  @Autowired 이용 생성자 주입
+    // @Autowired
+    // private VisitorRepository visitorRepository;
 
+    // 2. 생성자 주입(최근 방식)
+    // private VisitorRepository visitorRepository;
+    // public VisitorController(VisitorRepository visitorRepository) {
+    //     this.visitorRepository = visitorRepository;
+    // }
+
+    // 3. 생성자 주입 다른방법
+    // @RequiredArgsConstructor 필수 : lombok 필수
+    private final VisitorRepository visitorRepository;
+
+    // 방명록 조회
     @GetMapping("/vlist")
     public ModelAndView vlist() {
+        List<Visitor> visitors = visitorRepository.findAll();
+        return visitorView(visitors, null);
+    }
 
-        return null;
+    private ModelAndView visitorView(List<Visitor> visitors, String buttonText) {
+        ModelAndView mv = new ModelAndView("visitorView");
+        // mv.setViewName("visitorView");  // visitorView.html(Model 사용) - thymeleaf
+        if(visitors.isEmpty()){
+            mv.addObject("msg", "조회된 결과가 없습니다");
+        } else {
+            mv.addObject("vList", visitors);
+        }
+        if(buttonText != null) {
+            mv.addObject("buttonText", buttonText);
+        }
+        return mv;
     }
 
     @GetMapping("/vsearch")
