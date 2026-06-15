@@ -75,7 +75,7 @@
             <input type="text" name="name" value="" placeholder="이름"><br>
             <textarea name="memo" rows="10" cols="35" required></textarea><br>
             <input type="submit" value="수정">
-            <input type="reset" value="재작성" onclick="resetForm()">
+            <input type="reset" value="재작성" onclick="resetForm();return false;">
             <input type="button" value="취소" onclick="document.getElementById('updateForm').style.display='none'">
         </form>
     </div>
@@ -93,7 +93,7 @@
             .then( response => {
                 if (!response.ok) {
                     throw new Error("방명록을 찾을 수 없습니다.")
-                } return response})
+                } return response.json()})
             .then( data => {
                 console.log(data)
                 prevData = data
@@ -110,7 +110,9 @@
     }
 
     function resetForm() {
-
+        idEl.value   = prevData.id
+        nameEl.value = prevData.name
+        memoEl.value = prevData.memo
     }
 
 </script>
