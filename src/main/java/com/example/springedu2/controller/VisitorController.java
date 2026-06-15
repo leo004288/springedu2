@@ -5,11 +5,14 @@ import com.example.springedu2.entity.Visitor;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -54,12 +57,14 @@ public class VisitorController {
         return mv;
     }
 
+    // 방명록 검색
     @GetMapping("/vsearch")
     public ModelAndView vsearch() {
 
         return null;
     }
 
+    // 방명록 추가
     // @Valid : form 에서 넘어온 자료를 @Entity에 있는
     // 설정(@ID, @NotBlank, @Column(nullable=false))과 비교해 입력
     @PostMapping("/vinsert")
@@ -78,6 +83,17 @@ public class VisitorController {
         visitorRepository.save(visitor);  // entity 객체를 사용해야함
 
         return "redirect:/vlist";
+    }
+
+    // 방명록 id로 조회 : rest방식 호출 결과 : json
+    // return 값이 Visitor 객체인데 json으로 변경되어 다운로드된다
+    // return  값이 ResponseEntity<Visitor> 일때는 data는 json으로 상태코드로 리턴가능
+    @GetMapping(value = "/one", produces = "application/json; charset=utf-8")
+    @ResponseBody
+    public ResponseEntity<Visitor> one(@RequestParam Integer id) {
+        return visitorRepository.findById(Long.valueOf(id))  // data에 id를 조회해 있으면 visitor리턴
+                .map(ResponseEntity::ok)  // 상태코드 200을 추가해 리턴
+                .orElseGet(()-> ResponseEntity.notFound().build());  // 못찾으면 null 대신에 404 코드를 객체로 바꿔 리턴
     }
 
 }
