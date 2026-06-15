@@ -71,7 +71,7 @@
         <h2>글을 수정하세요</h2>
         <hr>
         <form action="/vupdate" method="post">
-            <input type="hidden" name="id" value="">
+            <input type="hidden" name="id" id="updateId" value="">
             <input type="text" name="name" value="" placeholder="이름"><br>
             <textarea name="memo" rows="10" cols="35" required></textarea><br>
             <input type="submit" value="수정">
@@ -97,7 +97,7 @@
             .then( data => {
                 console.log(data)
                 prevData = data
-                idEl     = document.querySelector('[name=id]')
+                idEl     = document.querySelector('#updateId')
                 nameEl   = document.querySelector('[name=name]')
                 memoEl   = document.querySelector('[name=memo]')
                 idEl.value   = data.id

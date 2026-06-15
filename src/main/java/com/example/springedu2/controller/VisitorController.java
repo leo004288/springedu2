@@ -96,4 +96,43 @@ public class VisitorController {
                 .orElseGet(()-> ResponseEntity.notFound().build());  // 못찾으면 null 대신에 404 코드를 객체로 바꿔 리턴
     }
 
+    /*
+    // 방명록 수정
+    @PostMapping("/vupdate")
+    public String vupdate(@Valid Visitor visitor,
+                          BindingResult bindingResult,
+                          Model model, RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("msg", "수정할 이름과 내용을 입력하세요");
+            return "redirect:vlist";
+        }
+
+        //수정
+        visitorRepository.save(visitor);
+
+        return "redirect:vlist";
+    }
+    */
+
+    // 방명록 수정 2
+    @PostMapping("/vupdate")
+    @Transactional
+    public String vupdate(@Valid Visitor visitor,
+                          BindingResult bindingResult,
+                          Model model, RedirectAttributes redirectAttributes) {
+
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("msg", "수정할 이름과 내용을 입력하세요");
+            return "redirect:vlist";
+        }
+
+        Visitor entity = visitorRepository.findById(Long.valueOf(visitor.getId()))
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 방명록입니다"));
+        entity.setName(visitor.getName());
+        entity.setMemo(visitor.getMemo());
+        return "redirect:vlist";
+    }
+
+
 }
