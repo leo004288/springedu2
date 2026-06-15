@@ -2,6 +2,7 @@ package com.example.springedu2.controller;
 
 import com.example.springedu2.VisitorRepository;
 import com.example.springedu2.entity.Visitor;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -58,10 +59,20 @@ public class VisitorController {
     }
 
     // 방명록 검색
+    // 검색 : 모두 대문자로 검색어를 포함한 data
+    // 단, 정렬 id를 내림차순으로 출력
+    // findByMemoContainingIgnoreCaseOrderByIdDesc(key)
     @GetMapping("/vsearch")
-    public ModelAndView vsearch() {
+    public ModelAndView vsearch(@RequestParam(defaultValue = "") String key) {
+        List<Visitor> visitors = key.isBlank()
+                ?   visitorRepository.findAll()
+                :   visitorRepository.findByIrum(key);
+             // :   visitorRepository.findByMemoContainingIgnoreCaseOrderByIdDesc(key);
+             // :   visitorRepository.findByName(key);
 
-        return null;
+        System.out.println(visitors);
+
+        return visitorView(visitors, "메인으로 돌아가기");
     }
 
     // 방명록 추가
@@ -134,5 +145,18 @@ public class VisitorController {
         return "redirect:vlist";
     }
 
+    // 방명록 삭제
+    @PostMapping("vdelete")
+    @Transactional
+    public String vdelete(@RequestParam Integer id,
+                          RedirectAttributes redirectAttributes) {
+        if(!visitorRepository.existsById(Long.valueOf(id))) {
+            redirectAttributes.addFlashAttribute("msg", "삭제할 방명록을 찿을 수 없습니다.");
+            return "redirect:/vlist";
+        }
+
+        visitorRepository.deleteById(Long.valueOf(id));
+        return "redirect:/vlist";
+    }
 
 }
